@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seni söýýän Nuranam</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===============================
+           CSS STİLLERİ
+           =============================== */
+        :root {
+            --box-red: #C0392B; /* Koyu Kırmızı */
+            --ribbon-gold: #FFD700; /* Altın Rengi */
+            --bg-light: #FCE4EC; /* Çok Açık Pembe */
+            --text-color: #333;
+            --message-pink: #F48FB1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 40px;
+            font-size: 2rem;
+        }
+
+        /* Hediye Kutusu Yapısı */
+        .gift-box-container {
+            cursor: pointer;
+            perspective: 1000px; 
+            margin-bottom: 40px;
+        }
+
+        .gift-box {
+            width: 250px;
+            height: 250px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s; /* Kutunun kendi dönüş animasyonu */
+        }
+
+        /* Kutunun Gövdesi ve Kapağı */
+        .box-base {
+            width: 100%;
+            height: 100%;
+            background: var(--box-red);
+            position: absolute;
+            top: 0;
+            border-radius: 10px;
+        }
+
+        .box-lid {
+            width: 110%;
+            height: 50px;
+            background: var(--box-red);
+            position: absolute;
+            top: -20px;
+            left: -5%;
+            border-radius: 10px;
+            transform: translateY(0);
+            transform-origin: bottom center;
+            transition: transform 1s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        /* Kurdeleler */
+        .ribbon-vertical, .ribbon-horizontal {
+            position: absolute;
+            background: var(--ribbon-gold);
+            z-index: 3;
+        }
+
+        .ribbon-vertical {
+            width: 30px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .ribbon-horizontal {
+            width: 100%;
+            height: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Kapak Açıldığında (JS bu sınıfı ekler) */
+        .gift-box-container.open .box-lid {
+            transform: translateY(-200px) rotateX(45deg); /* Kapak havaya kalkar ve eğilir */
+        }
+        
+        /* Mesaj Alanı */
+        #messageContent {
+            background-color: var(--message-pink);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            /* BAŞLANGIÇTA GİZLİ KALMASI İÇİN YENİ KURALLAR */
+            opacity: 0;
+            visibility: hidden; 
+            max-width: 400px;
+            /* Görünürlük geçişi */
+            transition: opacity 1s, visibility 0s 1s; /* Opaklık geçişi bittikten sonra görünürlüğü kapat */
+        }
+
+        /* JS, 'show-message' sınıfını eklediğinde görünür yap */
+        .show-message {
+            opacity: 1 !important; /* Mesajı göster */
+            visibility: visible !important;
+            transition: opacity 1s; /* Sadece opaklık geçişi yap */
+        }
+
+        .hint {
+            margin-top: 15px;
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Janymm saňa ýüregimden Sowgatt!</h1>
+    
+    <div class="gift-box-container" id="giftBoxContainer" onclick="openGift()">
+        <div class="gift-box">
+            
+            <div class="box-lid">
+                <div class="ribbon-vertical"></div>
+                <div class="ribbon-horizontal"></div>
+            </div>
+            
+            <div class="box-base">
+                <div class="ribbon-vertical"></div>
+                <div class="ribbon-horizontal"></div>
+            </div>
+        </div>
+    </div>
+    
+    <p class="hint" id="hintText">Karopkajygyň üstüne bas jianm we ýazanymy oka:D! 👆</p>
+
+    <div class="message-content" id="messageContent">
+        <h2>Jian seniň üçin barzad seni ýüregimden söýýärin</h2>
+        <p>
+            **[Nuranam]**, seni ýüregimden söýýärin Jian. Seni diňe ýanymda görmek isleýärin.Sen meniň Ýüregimiň eýesi Nuranam
+        </p>
+        <p>
+            Her gün seni tananym üçin gaty begenýän jian barlygyňa şükür elmydama ýanymda bol menem seniň elmydama ýanyňda bolarym My Love ❤️
+        </p>
+        <p style="margin-top: 20px;">— Seniň Maksadyň</p>
+    </div>
+
+    <script>
+        const giftBoxContainer = document.getElementById('giftBoxContainer');
+        const messageContent = document.getElementById('messageContent');
+        const hintText = document.getElementById('hintText');
+        let isOpened = false;
+
+        // Kutuyu açan ve mesajı gösteren fonksiyon
+        function openGift() {
+            if (isOpened) {
+                return;
+            }
+            isOpened = true;
+
+            // 1. Kapak açma animasyonunu başlat
+            giftBoxContainer.classList.add('open');
+            hintText.textContent = "Kapak açıldı! Şimdi mesajı oku...";
+
+            // 2. Mesajı göstermek için gecikme kullan
+            // Kutunun açılma animasyonu (1 saniye) bittikten sonra mesajı göster
+            setTimeout(() => {
+                messageContent.classList.add('show-message');
+            }, 1000); // 1000 milisaniye (1 saniye) bekle
+        }
+    </script>
+
+</body>
+</html>
